@@ -1,5 +1,5 @@
 import { Injectable, inject } from '@angular/core';
-import { HttpClient } from '@angular/common/http';
+import { HttpClient, HttpParams } from '@angular/common/http';
 import { Observable, map } from 'rxjs';
 import { Trip, CreateTripDto, UpdateTripDto } from '../models/trip.model';
 import { TripBalances } from '../../balances/models/balances.model';
@@ -12,10 +12,15 @@ export class TripService {
   private http = inject(HttpClient);
   private apiUrl = `${environment.apiUri}/trips`;
 
-  // The API returns { data: [...], meta: {...} }, so we keep only data
-  getTrips(): Observable<Trip[]> {
+  // The API returns { data: [...], meta: {...} }, so we keep only data.
+  // destination is optional: the API matches part of the name, ignoring case ("lis" finds "Lisbon").
+  getTrips(destination = ''): Observable<Trip[]> {
+    let params = new HttpParams().set('limit', 100);
+    if (destination.trim() !== '') {
+      params = params.set('destination', destination.trim()); // the API rejects an empty destination
+    }
     return this.http
-      .get<{ data: Trip[] }>(this.apiUrl, { params: { limit: 100 } })
+      .get<{ data: Trip[] }>(this.apiUrl, { params })
       .pipe(map((response) => response.data));
   }
 
