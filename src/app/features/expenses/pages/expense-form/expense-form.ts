@@ -6,7 +6,7 @@ import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
 import { MatSelectModule } from '@angular/material/select';
 import { MatProgressBarModule } from '@angular/material/progress-bar';
-import { MatSnackBar } from '@angular/material/snack-bar';
+import { NotifyService } from '../../../../core/services/notify.service';
 import { CreateExpenseDto, EXPENSE_CATEGORIES } from '../../models/expense.model';
 import { ExpenseService } from '../../services/expense.service';
 import { Participant } from '../../../participants/models/participant.model';
@@ -33,7 +33,7 @@ export class ExpenseForm implements OnInit {
   private expenseService = inject(ExpenseService);
   private participantService = inject(ParticipantService);
   private router = inject(Router);
-  private snackBar = inject(MatSnackBar);
+  private notify = inject(NotifyService);
 
   readonly tripId = input.required<string>();
 
@@ -81,7 +81,7 @@ export class ExpenseForm implements OnInit {
 
     this.expenseService.addExpense(this.tripId(), expense).subscribe({
       next: (saved) => {
-        this.snackBar.open(`${saved.description} saved`, 'Close', { duration: 5000 });
+        this.notify.success(`${saved.description} saved`);
         this.router.navigate(['/trips', this.tripId()]);
       },
       error: (err: Error) => {

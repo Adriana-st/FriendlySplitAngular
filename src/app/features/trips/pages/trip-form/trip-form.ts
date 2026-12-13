@@ -5,7 +5,7 @@ import { MatButtonModule } from '@angular/material/button';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
 import { MatProgressBarModule } from '@angular/material/progress-bar';
-import { MatSnackBar } from '@angular/material/snack-bar';
+import { NotifyService } from '../../../../core/services/notify.service';
 import { CreateTripDto } from '../../models/trip.model';
 import { TripService } from '../../services/trip.service';
 import { notBlank } from '../../../../shared/not-blank.validator';
@@ -27,7 +27,7 @@ export class TripForm implements OnInit {
   private formBuilder = inject(FormBuilder);
   private tripService = inject(TripService);
   private router = inject(Router);
-  private snackBar = inject(MatSnackBar);
+  private notify = inject(NotifyService);
 
   saving = signal(false);
   saveError = signal<string | null>(null);
@@ -85,7 +85,7 @@ export class TripForm implements OnInit {
     
     request.subscribe({
       next: (saved) => {
-        this.snackBar.open(`${saved.name} saved`, 'Close', { duration: 5000 });
+        this.notify.success(`${saved.name} saved`);
         this.router.navigate(['/trips', saved._id]);
       },
       error: (err: Error) => {

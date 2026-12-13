@@ -4,7 +4,7 @@ import { toObservable, toSignal } from '@angular/core/rxjs-interop';
 import { switchMap } from 'rxjs';
 import { Router, RouterLink } from '@angular/router';
 import { MatButtonModule } from '@angular/material/button';
-import { MatSnackBar } from '@angular/material/snack-bar';
+import { NotifyService } from '../../../../core/services/notify.service';
 import { Trip } from '../../models/trip.model';
 import { TripService } from '../../services/trip.service';
 import { LoadState, withLoadState } from '../../../../shared/load-state';
@@ -20,10 +20,9 @@ import { ExpenseList } from '../../../expenses/components/expense-list/expense-l
 export class TripDetails {
   private tripService = inject(TripService);
   private router = inject(Router);
-  private snackBar = inject(MatSnackBar);
+  private notify = inject(NotifyService);
 
   readonly deleting = signal(false);
-  readonly deleteError = signal<string | null>(null);
 
   // Filled from the :id in the URL (withComponentInputBinding)
   readonly id = input.required<string>();
@@ -42,15 +41,14 @@ export class TripDetails {
     if (!confirm(`Delete ${trip.name}? Its people and expenses will be deleted too.`)) return;
 
     this.deleting.set(true);
-    this.deleteError.set(null);
 
     this.tripService.deleteTrip(trip._id).subscribe({
       next: () => {
-        this.snackBar.open(`${trip.name} deleted`, 'Close', { duration: 5000 });
+        this.notify.success(`${trip.name} deleted`);
         this.router.navigate(['/trips']);
       },
       error: (err: Error) => {
-        this.deleteError.set(err.message);
+        this.notify.error(err.message);
         this.deleting.set(false);
       },
     });

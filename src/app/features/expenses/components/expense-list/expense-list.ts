@@ -6,6 +6,7 @@ import { ExpenseService } from '../../services/expense.service';
 import { Participant } from '../../../participants/models/participant.model';
 import { ParticipantService } from '../../../participants/services/participant.service';
 import { LoadState, withLoadState } from '../../../../shared/load-state';
+import { NotifyService } from '../../../../core/services/notify.service';
 
 @Component({
   selector: 'app-expense-list',
@@ -16,6 +17,7 @@ import { LoadState, withLoadState } from '../../../../shared/load-state';
 
 export class ExpenseList implements OnInit {
   private expenseService = inject(ExpenseService);
+  private notify = inject(NotifyService);
   private participantService = inject(ParticipantService);
 
   readonly tripId = input.required<string>();
@@ -23,7 +25,6 @@ export class ExpenseList implements OnInit {
 
   readonly state = signal<LoadState<Expense[]>>({ status: 'loading' });
   readonly people = signal<Participant[]>([]);
-  readonly deleteError = signal<string | null>(null);
 
   ngOnInit(): void {
     // paidBy is only an id, so we also load the people to show the payer's name
@@ -48,10 +49,12 @@ export class ExpenseList implements OnInit {
   deleteExpense(expense: Expense): void {
     if (!confirm(`Delete ${expense.description}?`)) return;
 
-    this.deleteError.set(null);
     this.expenseService.deleteExpense(this.tripId(), expense._id).subscribe({
-      next: () => this.load(),
-      error: (err: Error) => this.deleteError.set(err.message),
+      next: () => {
+        this.notify.success(`${expense.description} deleted`);
+        this.load();
+      },
+      error: (err: Error) => this.notify.error(err.message),
     });
   }
 }
