@@ -3,13 +3,14 @@ import { HttpClient } from '@angular/common/http';
 import { Observable, map } from 'rxjs';
 import { Trip, CreateTripDto, UpdateTripDto } from '../models/trip.model';
 import { TripBalances } from '../../balances/models/balances.model';
+import { environment } from '../../../../environments/environment';
 
 @Injectable({
   providedIn: 'root',
 })
 export class TripService {
   private http = inject(HttpClient);
-  private apiUrl = 'http://localhost:3000/api/v1/trips';
+  private apiUrl = `${environment.apiUri}/trips`;
 
   // The API returns { data: [...], meta: {...} }, so we keep only data
   getTrips(): Observable<Trip[]> {
