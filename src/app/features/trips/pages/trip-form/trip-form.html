@@ -41,7 +41,12 @@
 
   <mat-form-field appearance="outline">
     <mat-label>Start date</mat-label>
-    <input matInput type="date" formControlName="startDate" />
+    <input #startInput matInput type="date" formControlName="startDate"
+           [max]="tripForm.controls.endDate.value" (click)="startInput.showPicker()" />
+    <button matIconButton matSuffix type="button" aria-label="Open calendar for start date"
+            [disabled]="saving()" (click)="startInput.showPicker()">
+      <mat-icon>calendar_today</mat-icon>
+    </button>
     @if (tripForm.controls.startDate.hasError('required')) {
       <mat-error>Start date is required</mat-error>
     }
@@ -49,11 +54,21 @@
 
   <mat-form-field appearance="outline">
     <mat-label>End date</mat-label>
-    <input matInput type="date" formControlName="endDate" />
+    <input #endInput matInput type="date" formControlName="endDate"
+           [min]="tripForm.controls.startDate.value" (click)="endInput.showPicker()" />
+    <button matIconButton matSuffix type="button" aria-label="Open calendar for end date"
+            [disabled]="saving()" (click)="endInput.showPicker()">
+      <mat-icon>calendar_today</mat-icon>
+    </button>
     @if (tripForm.controls.endDate.hasError('required')) {
       <mat-error>End date is required</mat-error>
     }
   </mat-form-field>
+
+  <!-- A group error belongs to the whole form, so mat-error cannot show it, but we can show it here -->
+  @if (tripForm.hasError('endBeforeStart') && tripForm.controls.endDate.touched) {
+    <p role="alert" class="error">End date must not be before the start date</p>
+  }
 
   @if (saveError(); as message) {
     <p role="alert" class="error">{{ message }}</p>

@@ -5,7 +5,7 @@ import { MatButtonModule } from '@angular/material/button';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
 import { MatProgressBarModule } from '@angular/material/progress-bar';
-import { MatSnackBar } from '@angular/material/snack-bar';
+import { NotifyService } from '../../../../core/services/notify.service';
 import { CreateParticipantDto } from '../../models/participant.model';
 import { ParticipantService } from '../../services/participant.service';
 import { notBlank } from '../../../../shared/not-blank.validator';
@@ -27,7 +27,7 @@ export class ParticipantForm implements OnInit {
   private formBuilder = inject(FormBuilder);
   private participantService = inject(ParticipantService);
   private router = inject(Router);
-  private snackBar = inject(MatSnackBar);
+  private notify = inject(NotifyService);
 
   // The names must match the route parameters :tripId and :participantId
   readonly tripId = input.required<string>();
@@ -69,7 +69,7 @@ export class ParticipantForm implements OnInit {
 
     request.subscribe({
       next: (saved) => {
-        this.snackBar.open(`${saved.name} saved`, 'Close', { duration: 5000 });
+        this.notify.success(`${saved.name} saved`);
         this.router.navigate(['/trips', this.tripId()]);
       },
       error: (err: Error) => {

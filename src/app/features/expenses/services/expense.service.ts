@@ -2,6 +2,7 @@ import { Injectable, inject } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable, map } from 'rxjs';
 import { Expense, CreateExpenseDto } from '../models/expense.model';
+import { environment } from '../../../../environments/environment';
 
 @Injectable({
   providedIn: 'root',
@@ -9,7 +10,7 @@ import { Expense, CreateExpenseDto } from '../models/expense.model';
 export class ExpenseService {
   private http = inject(HttpClient);
   // Expenses are nested under a trip: /trips/:tripId/expenses
-  private apiUrl = 'http://localhost:3000/api/v1/trips';
+  private apiUrl = `${environment.apiUri}/trips`;
 
   getExpenses(tripId: string): Observable<Expense[]> {
     return this.http

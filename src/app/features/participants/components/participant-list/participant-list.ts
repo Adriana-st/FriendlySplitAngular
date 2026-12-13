@@ -4,6 +4,7 @@ import { MatButtonModule } from '@angular/material/button';
 import { Participant } from '../../models/participant.model';
 import { ParticipantService } from '../../services/participant.service';
 import { LoadState, withLoadState } from '../../../../shared/load-state';
+import { NotifyService } from '../../../../core/services/notify.service';
 
 @Component({
   selector: 'app-participant-list',
@@ -13,11 +14,11 @@ import { LoadState, withLoadState } from '../../../../shared/load-state';
 })
 export class ParticipantList implements OnInit {
   private participantService = inject(ParticipantService);
+  private notify = inject(NotifyService);
 
   readonly tripId = input.required<string>();
 
   readonly state = signal<LoadState<Participant[]>>({ status: 'loading' });
-  readonly deleteError = signal<string | null>(null);
 
   ngOnInit(): void {
     this.load();
@@ -32,10 +33,12 @@ export class ParticipantList implements OnInit {
   deleteParticipant(person: Participant): void {
     if (!confirm(`Remove ${person.name} from this trip?`)) return;
 
-    this.deleteError.set(null);
     this.participantService.deleteParticipant(this.tripId(), person._id).subscribe({
-      next: () => this.load(),
-      error: (err: Error) => this.deleteError.set(err.message),
+      next: () => {
+        this.notify.success(`${person.name} removed`);
+        this.load();
+      },
+      error: (err: Error) => this.notify.error(err.message),
     });
   }
 }

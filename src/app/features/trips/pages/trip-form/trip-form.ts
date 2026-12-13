@@ -4,11 +4,13 @@ import { Router, RouterLink } from '@angular/router';
 import { MatButtonModule } from '@angular/material/button';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
+import { MatIconModule } from '@angular/material/icon';
 import { MatProgressBarModule } from '@angular/material/progress-bar';
-import { MatSnackBar } from '@angular/material/snack-bar';
+import { NotifyService } from '../../../../core/services/notify.service';
 import { CreateTripDto } from '../../models/trip.model';
 import { TripService } from '../../services/trip.service';
 import { notBlank } from '../../../../shared/not-blank.validator';
+import { endNotBeforeStart } from '../../../../shared/end-after-start.validator';
 
 @Component({
   selector: 'app-trip-form',
@@ -18,6 +20,7 @@ import { notBlank } from '../../../../shared/not-blank.validator';
     MatButtonModule,
     MatFormFieldModule,
     MatInputModule,
+    MatIconModule,
     MatProgressBarModule,
   ],
   templateUrl: './trip-form.html',
@@ -27,7 +30,7 @@ export class TripForm implements OnInit {
   private formBuilder = inject(FormBuilder);
   private tripService = inject(TripService);
   private router = inject(Router);
-  private snackBar = inject(MatSnackBar);
+  private notify = inject(NotifyService);
 
   saving = signal(false);
   saveError = signal<string | null>(null);
@@ -35,13 +38,17 @@ export class TripForm implements OnInit {
   // Empty for /trips/new, filled from the URL for /trips/:id/edit
   readonly id = input<string>();
 
-  tripForm = this.formBuilder.nonNullable.group({
-    name: ['', [Validators.required, Validators.minLength(3), Validators.maxLength(60), notBlank]],
-    destination: ['', [Validators.maxLength(80)]],
-    currency: ['EUR', [Validators.required, Validators.pattern('^[A-Za-z]{3}$')]],
-    startDate: ['', Validators.required],
-    endDate: ['', Validators.required],
-  });
+  tripForm = this.formBuilder.nonNullable.group(
+    {
+      name: ['', [Validators.required, Validators.minLength(3), Validators.maxLength(60), notBlank]],
+      destination: ['', [Validators.maxLength(80)]],
+      currency: ['EUR', [Validators.required, Validators.pattern('^[A-Za-z]{3}$')]],
+      startDate: ['', Validators.required],
+      endDate: ['', Validators.required],
+    },
+    // checks startDate and endDate together
+    { validators: endNotBeforeStart },
+  );
 
   ngOnInit(): void {
     const id = this.id();
@@ -85,7 +92,7 @@ export class TripForm implements OnInit {
     
     request.subscribe({
       next: (saved) => {
-        this.snackBar.open(`${saved.name} saved`, 'Close', { duration: 5000 });
+        this.notify.success(`${saved.name} saved`);
         this.router.navigate(['/trips', saved._id]);
       },
       error: (err: Error) => {
