@@ -4,6 +4,7 @@ import { Router, RouterLink } from '@angular/router';
 import { MatButtonModule } from '@angular/material/button';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
+import { MatIconModule } from '@angular/material/icon';
 import { MatProgressBarModule } from '@angular/material/progress-bar';
 import { NotifyService } from '../../../../core/services/notify.service';
 import { CreateTripDto } from '../../models/trip.model';
@@ -19,6 +20,7 @@ import { endNotBeforeStart } from '../../../../shared/end-after-start.validator'
     MatButtonModule,
     MatFormFieldModule,
     MatInputModule,
+    MatIconModule,
     MatProgressBarModule,
   ],
   templateUrl: './trip-form.html',

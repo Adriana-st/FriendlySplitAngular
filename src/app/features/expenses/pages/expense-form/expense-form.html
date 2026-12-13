@@ -58,10 +58,21 @@
 
   <mat-form-field appearance="outline">
     <mat-label>Date</mat-label>
-    <input matInput type="date" formControlName="date" />
-    <mat-hint>Must be within the trip dates</mat-hint>
+    <!-- min and max make the browser's calendar grey out days outside the trip -->
+    <!-- #dateInput names the input so the button can open its calendar with showPicker() -->
+    <input #dateInput matInput type="date" formControlName="date"
+           [min]="tripStart()" [max]="tripEnd()" (click)="dateInput.showPicker()" />
+    <button matIconButton matSuffix type="button" aria-label="Open calendar"
+            [disabled]="saving()" (click)="dateInput.showPicker()">
+      <mat-icon>calendar_today</mat-icon>
+    </button>
+    @if (tripStart()) {
+      <mat-hint>Trip dates: {{ tripStart() | date: 'd MMM' }} – {{ tripEnd() | date: 'd MMM y' }}</mat-hint>
+    }
     @if (expenseForm.controls.date.hasError('required')) {
       <mat-error>Date is required</mat-error>
+    } @else if (expenseForm.controls.date.hasError('outsideTrip')) {
+      <mat-error>Choose a date between {{ tripStart() | date: 'd MMM' }} and {{ tripEnd() | date: 'd MMM y' }}</mat-error>
     }
   </mat-form-field>
 
