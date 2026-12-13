@@ -9,6 +9,7 @@ import { NotifyService } from '../../../../core/services/notify.service';
 import { CreateTripDto } from '../../models/trip.model';
 import { TripService } from '../../services/trip.service';
 import { notBlank } from '../../../../shared/not-blank.validator';
+import { endNotBeforeStart } from '../../../../shared/end-after-start.validator';
 
 @Component({
   selector: 'app-trip-form',
@@ -35,13 +36,17 @@ export class TripForm implements OnInit {
   // Empty for /trips/new, filled from the URL for /trips/:id/edit
   readonly id = input<string>();
 
-  tripForm = this.formBuilder.nonNullable.group({
-    name: ['', [Validators.required, Validators.minLength(3), Validators.maxLength(60), notBlank]],
-    destination: ['', [Validators.maxLength(80)]],
-    currency: ['EUR', [Validators.required, Validators.pattern('^[A-Za-z]{3}$')]],
-    startDate: ['', Validators.required],
-    endDate: ['', Validators.required],
-  });
+  tripForm = this.formBuilder.nonNullable.group(
+    {
+      name: ['', [Validators.required, Validators.minLength(3), Validators.maxLength(60), notBlank]],
+      destination: ['', [Validators.maxLength(80)]],
+      currency: ['EUR', [Validators.required, Validators.pattern('^[A-Za-z]{3}$')]],
+      startDate: ['', Validators.required],
+      endDate: ['', Validators.required],
+    },
+    // checks startDate and endDate together
+    { validators: endNotBeforeStart },
+  );
 
   ngOnInit(): void {
     const id = this.id();

@@ -55,6 +55,11 @@
     }
   </mat-form-field>
 
+  // A group error belongs to the whole form, so mat-error cannot show it, but we can show it here
+  @if (tripForm.hasError('endBeforeStart') && tripForm.controls.endDate.touched) {
+    <p role="alert" class="error">End date must not be before the start date</p>
+  }
+
   @if (saveError(); as message) {
     <p role="alert" class="error">{{ message }}</p>
   }
