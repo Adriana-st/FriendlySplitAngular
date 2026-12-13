@@ -2,6 +2,13 @@
   <h1>Add expense</h1>
   <p>The amount is split equally between everyone on the trip.</p>
 
+  @if (peopleLoaded() && people().length === 0) {
+    <p role="alert" class="error">
+      There is no one on this trip yet, so no one can pay.
+      <a [routerLink]="['/trips', tripId(), 'participants', 'new']">Add a person first</a>.
+    </p>
+  }
+
   @if (saving()) {
     <mat-progress-bar mode="indeterminate" />
   }

@@ -39,6 +39,7 @@ export class ExpenseForm implements OnInit {
 
   readonly categories = EXPENSE_CATEGORIES;
   readonly people = signal<Participant[]>([]);
+  readonly peopleLoaded = signal(false); // stops the 'no people' message flashing while loading
   saving = signal(false);
   saveError = signal<string | null>(null);
 
@@ -53,7 +54,10 @@ export class ExpenseForm implements OnInit {
   ngOnInit(): void {
     // The people on this trip, for the "Paid by" drop-down
     this.participantService.getParticipants(this.tripId()).subscribe({
-      next: (people) => this.people.set(people),
+      next: (people) => {
+        this.people.set(people);
+        this.peopleLoaded.set(true);
+      },
       error: (err: Error) => this.saveError.set(err.message),
     });
   }
