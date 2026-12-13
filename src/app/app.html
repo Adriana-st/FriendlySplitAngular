@@ -1,6 +1,16 @@
 <header>
   <mat-toolbar>
     <a routerLink="/trips" class="brand">FriendlySplit</a>
+    <span class="spacer"></span>
+
+    <!-- isAuthenticated and currentUser are signals, so the toolbar changes as soon as you log in or out -->
+    @if (auth.isAuthenticated()) {
+      <span class="user">{{ auth.currentUser()?.name }}</span>
+      <button matButton type="button" (click)="auth.logout()">Log out</button>
+    } @else {
+      <a matButton routerLink="/login">Log in</a>
+      <a matButton routerLink="/register">Register</a>
+    }
   </mat-toolbar>
 </header>
 

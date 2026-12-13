@@ -10,3 +10,20 @@
   margin: 0 auto;
   padding: 1rem 1.5rem;
 }
+
+// Pushes the user's name and the buttons to the right of the toolbar
+.spacer {
+  flex: 1;
+}
+
+.user {
+  margin-right: 0.5rem;
+  font: var(--mat-sys-body-large);
+}
+
+// On a narrow phone, hide the name so the buttons still fit
+@media (max-width: 30rem) {
+  .user {
+    display: none;
+  }
+}
